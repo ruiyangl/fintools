@@ -46,7 +46,7 @@ When the complexity check fails, follow `agent_docs/complexity.md`: split the fu
 The repository's `AGENTS.md` ("Code or Markdown") keeps retrieval apart from analysis. For code that means:
 
 - **Never go online.** Read data from a file or from arguments, so the same input always gives the same answer.
-- **Define the input format** where the module documents its inputs: the fields, their units, which are required, and how a missing figure is marked. A skill has to be able to deliver it from that description alone.
+- **Define the input format** where the module documents its inputs: the fields, their units, which are required, and how a missing figure is marked. A skill has to be able to deliver it from that description alone. Define output that another part reads in the same place.
 - **Check the input once, where it enters**, and stop with a clear error if the format is broken. Never repair it. Past that point no step checks again.
 - **Handle what the format allows.** Ignore a field the script does not need. Where a figure is marked missing, report what cannot be worked out.
 
