@@ -126,9 +126,10 @@ The owner tracks these benchmarks going into 2027. No script or skill fetches th
 
 **Revenue and profit per employee**
 
-- Revenue, operating income, net income: the SEC's XBRL company facts, `https://data.sec.gov/api/xbrl/companyfacts/CIK<10-digit CIK>.json` (free; tickers to CIKs at `https://www.sec.gov/files/company_tickers.json`). The SEC refuses a user agent with no e-mail address in it. US GAAP filers only: a 20-F filer such as TSM is not there.
-- Employees: stated once a year in the text of the 10-K (Item 1, human capital); a few companies also give it quarterly. It has no usable XBRL tag. `https://stockanalysis.com/stocks/<ticker>/employees/` lists each year's count: confirm the latest in the filing itself before relying on it.
-- The figure moves only when a company files. For a trailing twelve months, take the latest fiscal year, add the year to date and subtract the same period a year earlier; say how much older the headcount is than the revenue. Companies define "employee" differently: compare a company with its own past first.
+- `https://stockanalysis.com/stocks/<ticker>/employees/` gives both figures ready made ("Revenue / Employee" and "Profits / Employee", in US dollars), with the headcount, its date and each earlier year's headcount. It covers foreign companies listed in the US, such as TSM and ASML.
+- What the figures are: the last twelve months' revenue and net income over the latest reported headcount. Checked on 2026-12-23 against SEC filings for 16 large US companies, revenue per employee was equal for 14. For a bank it differs from reported revenue, because the site subtracts the provision for credit losses (JPM: about 6% lower).
+- Most companies report headcount once a year, so it can be much older than the revenue: give its date. Companies define "employee" differently: compare a company with its own past first.
+- To check a figure, or to work out an earlier year, use the filings: revenue and profit from `https://data.sec.gov/api/xbrl/companyfacts/CIK<10-digit CIK>.json` (US GAAP filers only; the SEC refuses a user agent with no e-mail address in it), and headcount from the text of the 10-K (Item 1, human capital).
 
 **Memory prices (DRAM, NAND)**
 
@@ -143,8 +144,6 @@ The owner tracks these benchmarks going into 2027. No script or skill fetches th
 **Futures**
 
 - As of 2026-12-23 there is no free, live futures price for DRAM or GPUs. CME (Silicon Data's index) and ICE (Ornn's index) have announced GPU rental futures; press reports, not confirmed with the exchanges, put CME's start in January 2027. Check the exchanges' own notices. Until then TrendForce's contract prices are the nearest thing, and they are not futures.
-
-**Terms of use.** Ornn's terms (section 6A) forbid automated access, scheduled calls, and use in a dashboard or to ground an AI system, without a written agreement. TrendForce's allow personal, non-commercial use and forbid crawlers and reproduction without consent. The terms of vast.ai and stockanalysis.com have not been read. Reading a page for one answer is a different thing from a scheduled job or a dashboard: before building either, tell the owner what the terms say.
 
 ## Working here
 
