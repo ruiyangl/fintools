@@ -139,9 +139,13 @@ The owner tracks these benchmarks going into 2027. No script or skill fetches th
 
 - Ornn's compute price index, `https://data.ornn.com/markets`: a daily index built from actual rentals (H100, H200, B200, B300, A100), three months of history free.
 - Nebius (NBIS), a cloud provider that publishes its live spot prices by GPU and region (H100, H200, B200, B300, RTX PRO 6000), with 30 days of history: `https://nebius.com/spot-prices`, or as JSON with no key from `https://api.nebius.cloud/billing/v1alpha1/spot-price` (history: `/list-series`; parameters at `https://docs.nebius.com/signup-billing/spot-prices`). Its fixed on-demand prices are at `https://nebius.com/prices`; the "from" prices there are not the current spot prices.
-  - Spot means spare capacity that can be taken back, priced by demand and changed as often as every 15 minutes. One company's prices, not the market's, and they differ widely between regions: give the region and the time, and compare a GPU only with itself in the same region.
+- AWS, live spot prices in every region: `https://website.spot.ec2.aws.a2z.com/spot.json` (no key; refreshed every few minutes; the table at `https://aws.amazon.com/ec2/spot/pricing/` reads it). Prices are for a whole machine, so divide by its GPUs: `p5.48xlarge` has 8 H100, `p5en.48xlarge` 8 H200, `p6-b200.48xlarge` 8 B200, `p6-b300.48xlarge` 8 B300. Do not use `spot.js` at the same address: it still loads, but stopped updating in May 2024.
+- Google Cloud, spot prices: `https://cloud.google.com/spot-vms/pricing`. They change at most once a day. Also per machine: `a3-highgpu-8g` has 8 H100, `a3-ultragpu-8g` 8 H200, `a4-highgpu-8g` 8 B200.
 - vast.ai's marketplace, `https://vast.ai`: live asking prices from a small number of listings, not transactions. A cross-check only.
-- Not tested: the index pages of Silicon Data (`https://www.silicondata.com`) and Compute Desk (`https://www.computedesk.com`).
+- On-demand list prices of many smaller clouds in one place, for comparison: `https://api.shadeform.ai/v1/instances/types` (no key; `hourly_price` is in cents for the whole machine). These are posted prices, which move rarely.
+- Not live, though they look it: Azure's spot prices are reset about once a month, and Verda's are a fixed share of its list price.
+- **Reading a spot price.** Spot is spare capacity that can be taken back, priced by demand. It is one company's price, not the market's, and regions differ widely: give the provider, region and time, and compare a GPU only with itself at the same provider and region. A move seen at several providers, or in Ornn's index, says more than a move at one.
+- Not tested: the index pages of Silicon Data (`https://www.silicondata.com`) and Compute Desk (`https://www.computedesk.com`), and SemiAnalysis's hourly index (`https://gpu-index.semianalysis.com`), which loads its latest value only in a browser.
 
 **Futures**
 
