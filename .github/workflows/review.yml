@@ -106,6 +106,15 @@ jobs:
             --disallowedTools "Bash(*--output*),Bash(*--no-index*)"
             --json-schema '{"type":"object","additionalProperties":false,"required":["summary","findings"],"properties":{"summary":{"type":"string"},"findings":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["severity","file","line","title","evidence","fix"],"properties":{"severity":{"type":"string","enum":["blocking","advisory"]},"file":{"type":"string","minLength":1},"line":{"type":"integer","minimum":1},"title":{"type":"string","minLength":1},"evidence":{"type":"string"},"fix":{"type":"string"}}}}}}'
 
+      # The action hides why Claude stopped (a refused token, a usage limit). Print that message alone: the full
+      # transcript stays out of this public log.
+      - name: say why the review stopped
+        if: ${{ failure() && steps.claude.outcome == 'failure' }}
+        run: |
+          jq -r '[.[] | select(.type == "result" and .is_error)] | last
+                 | "Claude stopped: " + ((.result // (.errors // [] | join("; ")) // "no reason given") | gsub("\\s+"; " ") | .[:300])' \
+            "$RUNNER_TEMP/claude-execution-output.json" || echo "no readable execution file"
+
       # Runs even when a step above failed, so the pull request says why; not when the run is cancelled.
       - name: gate
         if: ${{ !cancelled() }}
