@@ -112,7 +112,8 @@ jobs:
         if: ${{ failure() && steps.claude.outcome == 'failure' }}
         run: |
           jq -r '[.[] | select(.type == "result" and .is_error)] | last
-                 | "Claude stopped: " + ((.result // (.errors // [] | join("; ")) // "no reason given") | gsub("\\s+"; " ") | .[:300])' \
+                 | "Claude stopped: " + (([.result, (.errors // [] | join("; "))] | map(select(. != null and . != "")) | first)
+                    // "no reason given" | gsub("\\s+"; " ") | .[:300])' \
             "$RUNNER_TEMP/claude-execution-output.json" || echo "no readable execution file"
 
       # Runs even when a step above failed, so the pull request says why; not when the run is cancelled.

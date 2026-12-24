@@ -43,6 +43,10 @@ MARKDOWN = str.maketrans(
 TOKEN = re.compile(r"(?:gh[pousr]_|github_pat_|sk-ant-)[A-Za-z0-9_-]{10,}")
 
 
+# GitHub turns a bare address into a link when it sees one of these.
+ADDRESS = re.compile(r"://|www\.", re.IGNORECASE)
+
+
 class BadVerdict(Exception):
     """The verdict is not in the agreed shape."""
 
@@ -105,6 +109,8 @@ def safe(text):
     text = " ".join(text.split())
     if len(text) > FIELD_LIMIT:
         text = text[:FIELD_LIMIT] + " (cut)"
+    # A zero-width space after the first character breaks the address, and it still reads the same.
+    text = ADDRESS.sub(lambda match: match[0][0] + "\u200b" + match[0][1:], text)
     return text.translate(MARKDOWN)
 
 

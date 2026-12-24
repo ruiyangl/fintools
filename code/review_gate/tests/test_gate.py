@@ -138,6 +138,12 @@ def test_model_text_cannot_ping_or_hide(gate):
     assert "@\u200bowner" in report and "&lt;details&gt;" in report and "&amp;lt;b" in report
 
 
+def test_bare_addresses_are_not_links(gate):
+    report = gate(verdict(finding(evidence="see https://example.com/x, HTTP://example.com and WWW.example.com")))[1]
+    assert "://" not in report and "www." not in report.lower()
+    assert "example.com/x" in report
+
+
 def test_tokens_are_removed(gate):
     report = gate(verdict(summary="ghs_" + "a1" * 18 + " and sk-ant-oat01-" + "b2" * 20))[1]
     assert "a1a1" not in report and "b2b2" not in report
