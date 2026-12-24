@@ -139,6 +139,37 @@ Before changing a skill, read its own `AGENTS.md`. Before changing any code, rea
 
 A new skill is a folder in `skills/` with its own `SKILL.md` and `AGENTS.md`. When you add or remove one, update the description in `plugin.json`, which lists the skills. Code a skill needs goes in `code/`, never inside the skill's folder, so other skills can use it too.
 
+## Where to find market benchmark data
+
+The owner tracks these benchmarks going into 2027. No script or skill fetches them (owner's decision, 2026-12-23): look each one up at its source when it is needed, and give every figure with its date and its source. The sources were tested on 2026-12-23.
+
+**Revenue and profit per employee**
+
+- `https://stockanalysis.com/stocks/<ticker>/employees/` gives both figures ready made ("Revenue / Employee" and "Profits / Employee", in US dollars), with the headcount, its date and each earlier year's headcount. It covers foreign companies listed in the US, such as TSM and ASML.
+- What the figures are: the last twelve months' revenue and net income over the latest reported headcount. Checked on 2026-12-23 against SEC filings for 16 large US companies, revenue per employee was equal for 14. For a bank it differs from reported revenue, because the site subtracts the provision for credit losses (JPM: about 6% lower).
+- Most companies report headcount once a year, so it can be much older than the revenue: give its date. Companies define "employee" differently: compare a company with its own past first.
+- To check a figure, or to work out an earlier year, use the filings: revenue and profit from `https://data.sec.gov/api/xbrl/companyfacts/CIK<10-digit CIK>.json` (US GAAP filers only; the SEC refuses a user agent with no e-mail address in it), and headcount from the text of the 10-K (Item 1, human capital).
+
+**Memory prices (DRAM, NAND)**
+
+- TrendForce's public pages: `https://www.trendforce.com/price` (DRAM spot, contract, module and GDDR) and `https://www.trendforce.com/price/flash` (NAND spot, wafer, contract, SSD street). Each table prints its own "Last Update": only DRAM spot is refreshed daily; the other spot tables lag by a week or more and the contract tables by a month or two. History and downloads are paid.
+
+**GPU rental prices (USD per GPU-hour)**
+
+- Ornn's compute price index, `https://data.ornn.com/markets`: a daily index built from actual rentals (H100, H200, B200, B300, A100), three months of history free.
+- Nebius (NBIS), a cloud provider that publishes its live spot prices by GPU and region (H100, H200, B200, B300, RTX PRO 6000), with 30 days of history: `https://nebius.com/spot-prices`, or as JSON with no key from `https://api.nebius.cloud/billing/v1alpha1/spot-price` (history: `/list-series`; parameters at `https://docs.nebius.com/signup-billing/spot-prices`). Its fixed on-demand prices are at `https://nebius.com/prices`; the "from" prices there are not the current spot prices.
+- AWS, live spot prices in every region: `https://website.spot.ec2.aws.a2z.com/spot.json` (no key; refreshed every few minutes; the table at `https://aws.amazon.com/ec2/spot/pricing/` reads it). Prices are for a whole machine, so divide by its GPUs: `p5.48xlarge` has 8 H100, `p5en.48xlarge` 8 H200, `p6-b200.48xlarge` 8 B200, `p6-b300.48xlarge` 8 B300. Do not use `spot.js` at the same address: it still loads, but stopped updating in May 2024.
+- Google Cloud, spot prices: `https://cloud.google.com/spot-vms/pricing`. They change at most once a day. Also per machine: `a3-highgpu-8g` has 8 H100, `a3-ultragpu-8g` 8 H200, `a4-highgpu-8g` 8 B200.
+- vast.ai's marketplace, `https://vast.ai`: live asking prices from a small number of listings, not transactions. A cross-check only.
+- On-demand list prices of many smaller clouds in one place, for comparison: `https://api.shadeform.ai/v1/instances/types` (no key; `hourly_price` is in cents for the whole machine). These are posted prices, which move rarely.
+- Not live, though they look it: Azure's spot prices are reset about once a month, and Verda's are a fixed share of its list price.
+- **Reading a spot price.** Spot is spare capacity that can be taken back, priced by demand. It is one company's price, not the market's, and regions differ widely: give the provider, region and time, and compare a GPU only with itself at the same provider and region. A move seen at several providers, or in Ornn's index, says more than a move at one.
+- Not tested: the index pages of Silicon Data (`https://www.silicondata.com`) and Compute Desk (`https://www.computedesk.com`), and SemiAnalysis's hourly index (`https://gpu-index.semianalysis.com`), which loads its latest value only in a browser.
+
+**Futures**
+
+- As of 2026-12-23 there is no free, live futures price for DRAM or GPUs. CME (Silicon Data's index) and ICE (Ornn's index) have announced GPU rental futures; press reports, not confirmed with the exchanges, put CME's start in January 2027. Check the exchanges' own notices. Until then TrendForce's contract prices are the nearest thing, and they are not futures.
+
 ## Working here
 
 - This repository is **public**. Do not commit portfolio holdings, account details, credentials, reports about the owner's positions, or local paths.
