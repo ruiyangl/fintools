@@ -138,6 +138,8 @@ The owner tracks these benchmarks going into 2027. No script or skill fetches th
 **GPU rental prices (USD per GPU-hour)**
 
 - Ornn's compute price index, `https://data.ornn.com/markets`: a daily index built from actual rentals (H100, H200, B200, B300, A100), three months of history free.
+- Nebius (NBIS), a cloud provider that publishes its live spot prices by GPU and region (H100, H200, B200, B300, RTX PRO 6000), with 30 days of history: `https://nebius.com/spot-prices`, or as JSON with no key from `https://api.nebius.cloud/billing/v1alpha1/spot-price` (history: `/list-series`; parameters at `https://docs.nebius.com/signup-billing/spot-prices`). Its fixed on-demand prices are at `https://nebius.com/prices`; the "from" prices there are not the current spot prices.
+  - Spot means spare capacity that can be taken back, priced by demand and changed as often as every 15 minutes. One company's prices, not the market's, and they differ widely between regions: give the region and the time, and compare a GPU only with itself in the same region.
 - vast.ai's marketplace, `https://vast.ai`: live asking prices from a small number of listings, not transactions. A cross-check only.
 - Not tested: the index pages of Silicon Data (`https://www.silicondata.com`) and Compute Desk (`https://www.computedesk.com`).
 
