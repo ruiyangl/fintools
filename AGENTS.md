@@ -112,8 +112,6 @@ Teach as you go. When you use a concept the owner may not know, say what it is, 
 skills/                             one folder per skill; the plugin finds each one by its SKILL.md
   equity-researching/               buy-side equity research: see skills/equity-researching/AGENTS.md
 code/                               Python code every skill may use, and its checks: see code/AGENTS.md
-archive/                            code set aside, checked by nothing: see the AGENTS.md in each folder
-  benchmarks-2026-12-23/            scripts for revenue per employee and for memory and GPU prices, kept for a dashboard
 ```
 
 The skills' Markdown files are **instructions the agent follows**, not documentation. Editing them changes how the agent works. The local checkout may also be the live copy an agent loads, so a change takes effect on its next run.
@@ -124,7 +122,7 @@ A new skill is a folder in `skills/` with its own `SKILL.md` and `AGENTS.md`. Wh
 
 ## Where to find market benchmark data
 
-The owner tracks these benchmarks going into 2027. No script or skill fetches them (owner's decision, 2026-12-23): look each one up at its source when it is needed, and give every figure with its date and its source. The sources were tested on 2026-12-23; the full research record, and scripts that read them, are in `archive/benchmarks-2026-12-23/`.
+The owner tracks these benchmarks going into 2027. No script or skill fetches them (owner's decision, 2026-12-23): look each one up at its source when it is needed, and give every figure with its date and its source. The sources were tested on 2026-12-23.
 
 **Revenue and profit per employee**
 
