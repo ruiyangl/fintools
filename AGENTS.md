@@ -112,6 +112,8 @@ Teach as you go. When you use a concept the owner may not know, say what it is, 
 skills/                             one folder per skill; the plugin finds each one by its SKILL.md
   equity-researching/               buy-side equity research: see skills/equity-researching/AGENTS.md
 code/                               Python code every skill may use, and its checks: see code/AGENTS.md
+archive/                            code set aside, checked by nothing: see the AGENTS.md in each folder
+  benchmarks-2026-12-23/            scripts for revenue per employee and for memory and GPU prices, kept for a dashboard
 ```
 
 The skills' Markdown files are **instructions the agent follows**, not documentation. Editing them changes how the agent works. The local checkout may also be the live copy an agent loads, so a change takes effect on its next run.
@@ -119,6 +121,32 @@ The skills' Markdown files are **instructions the agent follows**, not documenta
 Before changing a skill, read its own `AGENTS.md`. Before changing any code, read `code/AGENTS.md` (layout, tooling, and the checks every change must pass) and the `AGENTS.md` of the module you change, such as `code/valuation/AGENTS.md`.
 
 A new skill is a folder in `skills/` with its own `SKILL.md` and `AGENTS.md`. When you add or remove one, update the description in `plugin.json`, which lists the skills. Code a skill needs goes in `code/`, never inside the skill's folder, so other skills can use it too.
+
+## Where to find market benchmark data
+
+The owner tracks these benchmarks going into 2027. No script or skill fetches them (owner's decision, 2026-12-23): look each one up at its source when it is needed, and give every figure with its date and its source. The sources were tested on 2026-12-23; the full research record, and scripts that read them, are in `archive/benchmarks-2026-12-23/`.
+
+**Revenue and profit per employee**
+
+- Revenue, operating income, net income: the SEC's XBRL company facts, `https://data.sec.gov/api/xbrl/companyfacts/CIK<10-digit CIK>.json` (free; tickers to CIKs at `https://www.sec.gov/files/company_tickers.json`). The SEC refuses a user agent with no e-mail address in it. US GAAP filers only: a 20-F filer such as TSM is not there.
+- Employees: stated once a year in the text of the 10-K (Item 1, human capital); a few companies also give it quarterly. It has no usable XBRL tag. `https://stockanalysis.com/stocks/<ticker>/employees/` lists each year's count: confirm the latest in the filing itself before relying on it.
+- The figure moves only when a company files. For a trailing twelve months, take the latest fiscal year, add the year to date and subtract the same period a year earlier; say how much older the headcount is than the revenue. Companies define "employee" differently: compare a company with its own past first.
+
+**Memory prices (DRAM, NAND)**
+
+- TrendForce's public pages: `https://www.trendforce.com/price` (DRAM spot, contract, module and GDDR) and `https://www.trendforce.com/price/flash` (NAND spot, wafer, contract, SSD street). Each table prints its own "Last Update": only DRAM spot is refreshed daily; the other spot tables lag by a week or more and the contract tables by a month or two. History and downloads are paid.
+
+**GPU rental prices (USD per GPU-hour)**
+
+- Ornn's compute price index, `https://data.ornn.com/markets`: a daily index built from actual rentals (H100, H200, B200, B300, A100), three months of history free.
+- vast.ai's marketplace, `https://vast.ai`: live asking prices from a small number of listings, not transactions. A cross-check only.
+- Not tested: the index pages of Silicon Data (`https://www.silicondata.com`) and Compute Desk (`https://www.computedesk.com`).
+
+**Futures**
+
+- As of 2026-12-23 there is no free, live futures price for DRAM or GPUs. CME (Silicon Data's index) and ICE (Ornn's index) have announced GPU rental futures; press reports, not confirmed with the exchanges, put CME's start in January 2027. Check the exchanges' own notices. Until then TrendForce's contract prices are the nearest thing, and they are not futures.
+
+**Terms of use.** Ornn's terms (section 6A) forbid automated access, scheduled calls, and use in a dashboard or to ground an AI system, without a written agreement. TrendForce's allow personal, non-commercial use and forbid crawlers and reproduction without consent. The terms of vast.ai and stockanalysis.com have not been read. Reading a page for one answer is a different thing from a scheduled job or a dashboard: before building either, tell the owner what the terms say.
 
 ## Working here
 
