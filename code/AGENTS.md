@@ -41,6 +41,20 @@ uv installs the tools from `uv.lock` on first use; `make install` does it up fro
 
 When the complexity check fails, follow `agent_docs/complexity.md`: split the function, never change what it computes. Functions already over the limit pass until a change makes them worse. The check compares a function with its version before the change, so a function moved between files in an uncommitted change looks new: commit a move on its own first.
 
+## Input
+
+The repository's `AGENTS.md` ("Code or Markdown") keeps retrieval apart from analysis. For code that means:
+
+- **Never go online.** Read data from a file or from arguments, so the same input always gives the same answer.
+- **Define the input format** where the module documents its inputs: the fields, their units, which are required, and how a missing figure is marked. A skill has to be able to deliver it from that description alone. Define output that another part reads in the same place.
+- **Check the input once, where it enters**, and stop with a clear error if the format is broken. Never repair it. Past that point no step checks again.
+- **Handle what the format allows.** Ignore a field the script does not need. Where a figure is marked missing, report what cannot be worked out.
+
+## Tests
+
+- **Prefer end-to-end tests that follow what the owner really does**: the same command or request, from the real input to the final answer. Add smaller tests where they show faster what broke.
+- **Test on real data, not made-up numbers.** Retrieve it from a live source (an SEC filing, a reputable website or data source, an API), put it in the format the code defines, and save it with the tests along with its source and date. The tests read the saved copy, so they need no network and give the same result every time. Cover what real data brings within that format: a missing figure, fields the script does not need, far more data than it uses. Never pick data so that a test passes. Compare the answer with a figure published independently where there is one. Use made-up data only for a case real data does not offer, and say so in the test.
+
 ## Rules
 
 - Python cache files are ignored (`.gitignore`); run Python with `python3 -B` to avoid creating them.
