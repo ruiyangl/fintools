@@ -13,6 +13,7 @@ lint = [
 [tool.complexipy]
 # Relative to this directory. check_complexity.py checks these against the previous commit; add each new module.
 paths = [
+    "review_gate",
     "valuation",
     ]
 max-complexity-allowed = 15

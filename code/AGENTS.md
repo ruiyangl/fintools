@@ -14,6 +14,10 @@ code/
   git-hooks/                pre-commit and pre-push hooks that run the checks (`make hooks` installs them)
   agent_docs/
     complexity.md           how to fix a function check_complexity.py reports
+  review_gate/
+    AGENTS.md               the gate's input, output and exit codes: read it before changing anything there
+    gate.py                 turns the review agent's verdict into pass or fail (.github/workflows/review.yml)
+    tests/                  pytest tests that run gate.py as the workflow does
   valuation/
     AGENTS.md               the DCF's method, commands, tests and rules: read it before changing anything there
     dcf.py                  DCF and reverse DCF from "Expectations Investing"
