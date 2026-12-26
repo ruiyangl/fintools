@@ -16,9 +16,12 @@ code/
     complexity.md           how to fix a function check_complexity.py reports
   valuation/
     AGENTS.md               the DCF's method, commands, tests and rules: read it before changing anything there
-    dcf.py                  DCF and reverse DCF from "Expectations Investing"
-    tests/                  pytest tests against the book's own numbers, one file per group
-      conftest.py           pytest setup: makes dcf importable; lists the groups
+    dcf.py                  DCF and reverse DCF from "Expectations Investing", with readouts of what growth adds
+    history.py              ROIC and incremental ROIC from past financial statements
+    tests/                  pytest tests against the book's own and other published numbers, one file per group
+      conftest.py           pytest setup: makes dcf and history importable; lists the groups
+      test_existing_business.py  dcf.py's readouts: the existing business and the return on new investment
+      test_history.py       history.py
       util.py               shared tolerances, helpers, and the tests' log
       figures.py            the published numbers the tests compare against
 ```

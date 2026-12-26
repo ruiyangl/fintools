@@ -46,4 +46,4 @@ quote-style = "preserve"
 
 [tool.ruff.lint.isort]
 # The tests import these from code/valuation and its tests/ folder (conftest.py puts them on the path).
-known-first-party = ["dcf", "figures", "util"]
+known-first-party = ["dcf", "figures", "history", "util"]

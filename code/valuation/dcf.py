@@ -8,6 +8,8 @@ SOURCES
     The authors' price-implied expectations spreadsheet     the reverse DCF
       (expectationsinvesting.com, Online Tutorial 8)
     The tests in tests/ check this program against the numbers printed in all three.
+    Two readouts beside the valuation come from papers by Mauboussin and
+    Callahan, named under WHAT GROWTH ADDS below.
 
 THE IDEA
     The forecast period is the number of years a company is expected to keep
@@ -72,6 +74,61 @@ DISCOUNTING (not from the book)
     Mid-year adds about 1% (mid_year) to 4% (including continuing value) to the
     value, and so shortens the market-implied forecast period.
 
+WHAT GROWTH ADDS (two readouts; neither changes the valuation above)
+    1. The existing business: what is the company worth if it only stands
+       still, spending no more than it takes to keep going? This needs the
+       starting figures of year 0 (THE INPUTS FILE, below).
+         owner earnings        = operating profit - cash taxes
+                                 + depreciation - maintenance capex, all of year 0
+         corporate value       = owner earnings x (1 + growth) / (cost of capital - growth)
+         value per share       = (corporate value + nonoperating assets - debt)
+                                 / shares outstanding
+         value from growth     = the DCF value - the existing-business value
+         share of the price    = 1 - existing-business value per share / share price
+           paid for growth
+       "growth" is again the one number of the continuing value method. The
+       corporate value is the table's value for a "year 0", discounted as a
+       continuing value is: only mid_year_including_continuing_value moves it.
+       With perpetuity this is the "steady-state value" of "What Does a
+       Price-Earnings Multiple Mean?" (Mauboussin and Callahan, 2014).
+       The share of the price is also shown with the cost of capital one point
+       lower and one point higher, because it moves a lot with that guess. A
+       lower rate that is not above 0 and above "growth" is not workable.
+       Maintenance capex is what it costs to keep the business as it is. Give
+       it only where the company discloses it. With no figure given it is taken
+       to equal depreciation: the book's assumption, not an estimate, and the
+       report says so. It can be far off either way.
+       Value from growth is everything the forecast adds to standing still, so
+       it also holds any change in margin or tax rate. And the table's
+       continuing values always take maintenance capex to equal depreciation:
+       where a higher maintenance capex is given, enter the excess in the
+       fixed-capital investment too, and even then value from growth is
+       overstated, because the excess after the forecast period is left out.
+
+    2. The return on new investment the forecast implies: Mauboussin's return
+       on incremental invested capital, ROIIC ("The Math of Value and Growth",
+       2020, page 5; "Return on Invested Capital", 2022, page 22).
+         for year t                = (NOPAT of year t+1 - NOPAT of year t)
+                                     / (both investments of year t)
+         over a forecast period    = (NOPAT of year N - NOPAT of year 1)
+           of N years                / (both investments of years 1 to N-1)
+       There is a lag of one year: money invested in one year earns from the
+       next. So the table's last year has no figure, and neither has a year
+       that invests nothing or takes money out. The investment here is
+       spending above depreciation. Maintenance spending above depreciation is
+       therefore inside it, and makes the figure understate the return on what
+       was spent to grow.
+       With perpetuity, investing adds value only where this return is above
+       the cost of capital. With the other methods NOPAT also moves by
+       "growth" a year with no investment at all, and that part is not earned
+       by the investment. The return that breaks even is then
+         cost of capital - growth + growth x NOPAT of year t / investment of year t
+       which, with inflation, is above the cost of capital wherever NOPAT is
+       more than the investment.
+       The lag also shows in value from growth: a DCF over N years pays for the
+       investment of year N but not for what it earns in year N+1, and gets
+       the NOPAT that year 1 adds to year 0 without paying for it.
+
 HOW TO RUN IT
     python3 dcf.py inputs.json           print the report
     python3 dcf.py inputs.json --json    print the same results as JSON
@@ -118,6 +175,16 @@ THE INPUTS FILE (JSON)
                                        its last amount
     discounting                        year_end (default), mid_year, or
                                        mid_year_including_continuing_value
+
+    Optional, all of year 0 (the last full year, like starting_sales), for the
+    value of the existing business:
+      starting_operating_profit        given together or not at all
+      starting_cash_taxes
+      starting_depreciation            given together or not at all, and only with
+      starting_maintenance_capex       the two above. Both are costs entered as
+                                       positive amounts, whatever sign the
+                                       filing prints. Left out: maintenance
+                                       capex is taken to equal depreciation
 
     Give forecast_years, share_price, or both.
     The five rates (growth, margin, tax rate and the two investment rates)
@@ -172,7 +239,14 @@ OPTIONAL = list(LINES) + DRIVERS + [
     "starting_sales", "inflation", "inflation_recouped", "decline_rate",
     "forecast_years", "share_price",
     "company", "ticker", "base_year", "max_years", "discounting",
+    "starting_operating_profit", "starting_cash_taxes",
+    "starting_depreciation", "starting_maintenance_capex",
 ]
+
+# The year 0 figures behind the existing-business value. Each pair is given
+# together or not at all, the second only with the first.
+STARTING_PROFIT = ("starting_operating_profit", "starting_cash_taxes")
+STARTING_UPKEEP = ("starting_depreciation", "starting_maintenance_capex")
 
 # How many years earlier than the year end each amount is discounted:
 # (free cash flow, continuing value).
@@ -354,6 +428,18 @@ def amount_problems(inp):
     return number_problems(named) + number_problems(positives, positive=True)
 
 
+def starting_profit_problems(inp):
+    """The year 0 figures of the existing business: whole pairs, numbers, and costs entered as positive amounts."""
+    problems = [f"give '{first}' and '{second}' together, or neither"
+                for first, second in (STARTING_PROFIT, STARTING_UPKEEP) if (first in inp) != (second in inp)]
+    if any(key in inp for key in STARTING_UPKEEP) and not any(key in inp for key in STARTING_PROFIT):
+        problems.append("'starting_depreciation' and 'starting_maintenance_capex' need"
+                        " 'starting_operating_profit' and 'starting_cash_taxes' too")
+    problems += number_problems([(f"'{key}'", inp[key]) for key in STARTING_PROFIT + STARTING_UPKEEP if key in inp])
+    return problems + [f"'{key}' must not be negative: enter the cost as a positive amount"
+                       for key in STARTING_UPKEEP if is_number(inp.get(key)) and inp[key] < 0]
+
+
 def settings_problems(inp, lines_ok):
     """Discounting and the table's length, filling in their defaults; then the forecast period and base year."""
     problems = []
@@ -392,6 +478,7 @@ def check_inputs(raw):
     problems = key_problems(inp) + range_problems(inp)
     found, lines_ok = line_problems(inp)
     problems += found + starting_sales_problems(inp) + amount_problems(inp)
+    problems += starting_profit_problems(inp)
     problems += settings_problems(inp, lines_ok)
 
     if not problems and inp["cost_of_capital"] <= growth_after_forecast_period(inp):
@@ -573,6 +660,82 @@ def market_implied_forecast_period(rows, share_price):
     }
 
 
+# ---------------------------------------------------------------------------
+# What growth adds: two readouts beside the valuation
+# ---------------------------------------------------------------------------
+
+def existing_business_value(inp, owner_earnings, cost_of_capital):
+    """The company's value if it only stands still: a continuing value at year 0,
+    discounted as build_rows() discounts one."""
+    continuing_value_shift = DISCOUNTING[inp["discounting"]][1]
+    corporate_value = (continuing_value(owner_earnings, cost_of_capital, growth_after_forecast_period(inp))
+                       / (1 + cost_of_capital) ** (0 - continuing_value_shift))
+    shareholder_value = corporate_value + total(inp["nonoperating_assets"]) - total(inp["debt"])
+    return {
+        "corporate_value": corporate_value,
+        "shareholder_value": shareholder_value,
+        "value_per_share": shareholder_value / inp["shares_outstanding"],
+    }
+
+
+def price_paid_for_growth(inp, owner_earnings):
+    """The share of the price the existing business does not cover, at the cost
+    of capital and one point either side. None where the rate is not workable."""
+    middle = inp["cost_of_capital"]
+    # Rounded, or 0.06 - 0.01 comes out a hair off 0.05 and could pass for a rate above it.
+    rates = [round(middle - 0.01, 12), middle, round(middle + 0.01, 12)]
+    lowest = max(0, growth_after_forecast_period(inp))
+    out = []
+    for cost_of_capital in rates:
+        value = None
+        if cost_of_capital > lowest:
+            value = existing_business_value(inp, owner_earnings, cost_of_capital)["value_per_share"]
+        out.append({
+            "cost_of_capital": cost_of_capital,
+            "value_per_share": value,
+            "share_of_price": None if value is None else 1 - value / inp["share_price"],
+        })
+    return out
+
+
+def existing_business(inp, dcf):
+    """The existing business's value and what growth adds to it, or None without the starting figures."""
+    if "starting_operating_profit" not in inp:
+        return None
+    # With no maintenance capex given it equals depreciation, and the two cancel.
+    owner_earnings = (inp["starting_operating_profit"] - inp["starting_cash_taxes"]
+                      + inp.get("starting_depreciation", 0) - inp.get("starting_maintenance_capex", 0))
+    value = existing_business_value(inp, owner_earnings, inp["cost_of_capital"])
+    log.info("existing-business value per share %.4f on owner earnings of %.4f", value["value_per_share"],
+             owner_earnings)
+    return {
+        "owner_earnings": owner_earnings,
+        "maintenance_capex_given": "starting_maintenance_capex" in inp,
+        **value,
+        "value_from_growth": {key: dcf[key] - value[key] for key in ("corporate_value", "value_per_share")}
+                             if dcf else None,
+        "price_paid_for_growth": price_paid_for_growth(inp, owner_earnings) if "share_price" in inp else None,
+    }
+
+
+def return_on_new_investment(rows, forecast_years):
+    """Mauboussin's ROIIC, for each year of the table and over the forecast period."""
+    def added_nopat_per_investment(first, last):
+        """NOPAT added from one year to a later one, per $1 invested from the first to the year before the last."""
+        invested = sum(row["fixed_capital_investment"] + row["working_capital_investment"]
+                       for row in rows[first - 1:last - 1])
+        if invested <= 0:
+            return None
+        return (rows[last - 1]["nopat"] - rows[first - 1]["nopat"]) / invested
+
+    by_year = [{"year": year, "return": added_nopat_per_investment(year, year + 1) if year < len(rows) else None}
+               for year in range(1, len(rows) + 1)]
+    overall = added_nopat_per_investment(1, forecast_years) if forecast_years and forecast_years >= 2 else None
+    if overall is not None:
+        log.info("return on new investment %.4f over a %d-year forecast period", overall, forecast_years)
+    return {"by_year": by_year, "over_forecast_period": overall}
+
+
 def analyse(raw):
     """Check the inputs, build the table, and read the two answers off it."""
     inp = check_inputs(raw)
@@ -599,6 +762,8 @@ def analyse(raw):
                         " with a %d-year forecast period", row["value_per_share"], inp["forecast_years"])
     if "share_price" in inp:
         result["reverse_dcf"] = market_implied_forecast_period(rows, inp["share_price"])
+    result["existing_business"] = existing_business(inp, result["dcf"])
+    result["return_on_new_investment"] = return_on_new_investment(rows, inp.get("forecast_years"))
     return result
 
 
@@ -791,6 +956,75 @@ def value_table(shown, base_year, dcf, reverse):
          for row in shown])
 
 
+def percent(value):
+    """0.2403 -> '24.0%'; a figure that cannot be worked out is "n/a"."""
+    return "n/a" if value is None else f"{value * 100:.1f}%"
+
+
+def owner_earnings_text(inp, owner_earnings):
+    """Owner earnings and the figures they come from."""
+    text = (f"Owner earnings of year 0: {money(owner_earnings)} = operating profit"
+            f" {money(inp['starting_operating_profit'])} - cash taxes {money(inp['starting_cash_taxes'])}")
+    if "starting_maintenance_capex" in inp:
+        return text + (f" + depreciation {money(inp['starting_depreciation'])}"
+                       f" - maintenance capex {money(inp['starting_maintenance_capex'])}.")
+    return text + (". No maintenance capex was given, so it is ASSUMED to equal depreciation, as in the book."
+                   " That can be far off: if it is really higher the existing business is worth less than shown,"
+                   " and if lower, more.")
+
+
+def price_paid_lines(paid):
+    """The table of the share of the price paid for growth, and how to read it."""
+    table = markdown_table(
+        ["Cost of capital", "Existing-business value per share", "Share of the price paid for growth"],
+        [[rate(line["cost_of_capital"]),
+          "not workable" if line["value_per_share"] is None else money(line["value_per_share"]),
+          percent(line["share_of_price"])] for line in paid])
+    return ["", table, "", "A share below 0% means the price is less than the existing business is worth standing"
+            " still. \"Not workable\" means the cost of capital is no higher than the assumed growth, or than 0."]
+
+
+def existing_business_lines(result):
+    """The section on the existing business: its value, what growth adds, and what the price pays for growth."""
+    inp, existing = result["inputs"], result["existing_business"]
+    out = ["", "## The existing business", ""]
+    if not existing:
+        return [*out, "The existing-business value cannot be worked out: it needs"
+                " `starting_operating_profit` and `starting_cash_taxes` (year 0)."]
+    growth = result["growth_after_forecast_period"]
+    out += ["What the company is worth if it only stands still: owner earnings"
+            f" {'stay level' if growth == 0 else f'change by {rate(growth)} a year'} forever,"
+            " with nothing invested beyond maintenance.", "",
+            f"- {owner_earnings_text(inp, existing['owner_earnings'])}",
+            f"- **Existing-business value per share: {money(existing['value_per_share'])}** (corporate value"
+            f" {money(existing['corporate_value'])}, shareholder value {money(existing['shareholder_value'])})."]
+    if existing["value_from_growth"]:
+        added = existing["value_from_growth"]
+        out.append(f"- **Value from growth: {money(added['value_per_share'])} a share** (corporate value"
+                   f" {money(added['corporate_value'])}): the DCF value less the existing-business value.")
+    return out + (price_paid_lines(existing["price_paid_for_growth"]) if existing["price_paid_for_growth"] else [])
+
+
+def new_investment_lines(result, shown):
+    """The section on the return on new investment the forecast implies."""
+    inp, returns = result["inputs"], result["return_on_new_investment"]
+    growth = result["growth_after_forecast_period"]
+    out = ["", "## Return on new investment", "",
+           "NOPAT added the next year per $1 invested this year, as this forecast implies it. Investing more adds"
+           f" value only if this beats the cost of capital ({rate(inp['cost_of_capital'])})."]
+    if growth != 0:
+        out[-1] += (f" That test is exact only when NOPAT stays level after the forecast period. Here it changes by"
+                    f" {rate(growth)} a year with no investment, which moves the break-even return"
+                    " (dcf.py's opening comment gives the formula).")
+    if returns["over_forecast_period"] is not None:
+        out += ["", f"- **Over the {inp['forecast_years']}-year forecast period:"
+                f" {percent(returns['over_forecast_period'])}**"]
+    table = markdown_table(["Year", "Return on new investment"],
+                           [[year_label(line["year"], inp.get("base_year")), percent(line["return"])]
+                            for line in returns["by_year"][:len(shown)]])
+    return [*out, "", table, "", "\"n/a\": the table's last year, or a year with no net investment."]
+
+
 def report(result):
     """The results as a short Markdown report."""
     inp, dcf, reverse = result["inputs"], result["dcf"], result["reverse_dcf"]
@@ -803,6 +1037,7 @@ def report(result):
     out += ["", "## Value by forecast period", "",
             "Each row is the value if the forecast period ends in that year.", "",
             value_table(shown, base_year, dcf, reverse)]
+    out += existing_business_lines(result) + new_investment_lines(result, shown)
     return "\n".join(out)
 
 

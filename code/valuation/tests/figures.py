@@ -1,4 +1,4 @@
-"""The published numbers the tests compare dcf.py against."""
+"""The published numbers the tests compare dcf.py and history.py against."""
 
 # Chapter 2, Summary Illustration. No nonoperating assets or debt. One share,
 # so that value per share equals shareholder value.
@@ -322,4 +322,77 @@ BODMER = {
     "pv_terminal_value_year_end": 3571.3551646582523,               # F45
     "enterprise_value_year_end": 4755.9166581659547,                # F46
     "enterprise_value_mid_year": 4988.0474722442714,                # F48
+}
+
+
+# ---------------------------------------------------------------------------
+# The existing business and the return on new investment (dcf.py), and returns
+# on capital (history.py). All retrieved 2026-12-25.
+# ---------------------------------------------------------------------------
+
+# Michael Mauboussin and Dan Callahan, "What Does a Price-Earnings Multiple
+# Mean?", Credit Suisse, January 29, 2014. Read from a third-party mirror: the
+# official copies of both papers refused automated fetches.
+#   https://strawman.com/member/uploads/objects/a9/41159492407c5bf57c2e67861056bed2decf7d.pdf
+# Page 5, the S&P 500 (real): "the four quarters of earnings ended September
+# 30, 2013 were $102.20 and the cost of equity was 8 percent, generating a
+# steady-state value of 1,277.50 ... The index closed at 1,681.55. ... the
+# steady state was 74 percent of the value and ... anticipated value creation
+# was the other 24 percent." The two shares do not add to 100. 24 is right;
+# 74 should be 76 and is left out.
+SP500_2013 = {
+    "earnings": 102.20, "cost_of_equity": 0.08, "index": 1681.55,
+    "steady_state_value": 1277.50, "value_creation_share": 0.24,
+}
+# Page 8, the paper's illustration: NOPAT of $100 at a 10% cost of capital, level and
+# shrinking 10% a year.
+STEADY_STATE = {"nopat": 100, "cost_of_capital": 0.10, "level": 1000, "decline_rate": 0.10, "declining": 450}
+
+# The same authors, "Return on Invested Capital", Morgan Stanley, October 6,
+# 2022. Read from a third-party mirror:
+#   https://valueschool.es/wp-content/uploads/2022/10/article_returnoninvestedcapital.pdf
+# Page 1: $500 a year in perpetuity at an 8% opportunity cost is worth $6,250.
+ONE_DOLLAR_TEST = {"cash": 500, "cost_of_capital": 0.08, "value": 6250}
+# Pages 31 and 32, exhibit 21 (the paper's illustration): 8% NOPAT growth,
+# 14.4% ROIIC, 10 years of value creation. Year 11 has NOPAT only.
+ROIC_EXHIBIT_21 = {
+    "nopat": [250.0, 270.0, 291.6, 314.9, 340.1, 367.3, 396.7, 428.5, 462.7, 499.8, 539.7],
+    "investment": [139.2, 150.3, 162.3, 175.3, 189.4, 204.5, 220.9, 238.5, 257.6, 278.2],
+    "cost_of_capital": 0.07,
+    "roiic": 0.144,
+    "corporate_value": 5000.0,
+}
+# Page 22, the paper's illustration of ROIIC.
+ROIIC_ILLUSTRATION = {"invested_capital": [10000, 11000], "nopat": [2000, 2300], "roiic": 0.30}
+
+# Real companies' ROIC, printed in the same paper in whole units and whole
+# percents. Microsoft, $ billions, fiscal years to June (exhibits 2, 4 and 14).
+MICROSOFT_ROIC = {
+    "years": [2020, 2021, 2022], "nopat": [48, 62, 70], "invested_capital": [96, 120, 165],
+    "roic": {2021: 0.58, 2022: 0.49},
+}
+# Snowflake, $ millions, fiscal years to January (exhibits 22 and 23), then
+# with its spending on intangibles counted as investment.
+SNOWFLAKE_ROIC = {
+    "years": [2020, 2021, 2022], "nopat": [-358, -543, -704], "invested_capital": [170, 108, 230],
+    "roic": {2021: -3.90, 2022: -4.16},
+}
+SNOWFLAKE_ADJUSTED_ROIC = {
+    "years": [2020, 2021, 2022], "nopat": [-30, -49, 52], "invested_capital": [787, 1220, 2098],
+    "roic": {2021: -0.05, 2022: 0.03},
+}
+
+# The Home Depot, $ millions: ROIC as the company reports it, in the 10-Ks for
+# fiscal 2025 (filed 2026-03-18; ROIC table on page 31, balance sheet on page
+# 39) and fiscal 2024 (filed 2025-03-21, for the January 28, 2024 balances):
+#   https://ir.homedepot.com/~/media/Files/H/HomeDepot-IR/reports-and-presentations/quarterly-earnings/2025/q4-2025-10-k.pdf
+#   https://ir.homedepot.com/~/media/Files/H/HomeDepot-IR/reports-and-presentations/quarterly-earnings/2024/q4-2024-10-k.pdf
+# Its own definition of capital: long-term debt with current installments, plus
+# equity. Short-term debt is LEFT OUT (4,464 at the end of fiscal 2025, 316 a
+# year before), so a capital figure with all debt in it does not give 25.7%.
+HOME_DEPOT_ROIC = {
+    "years": [2023, 2024, 2025], "nopat": [16484, 16424, 15897],
+    "invested_capital": [1368 + 42743 + 1044, 4582 + 48485 + 6640, 4967 + 46341 + 12813],
+    "average_invested_capital": {2024: 52431, 2025: 61914},
+    "roic": {2024: 0.313, 2025: 0.257},
 }

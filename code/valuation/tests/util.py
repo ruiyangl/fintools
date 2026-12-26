@@ -1,4 +1,4 @@
-"""Helpers and tolerances shared by the tests of dcf.py."""
+"""Helpers and tolerances shared by the tests of dcf.py and history.py."""
 
 import logging
 
